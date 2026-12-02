@@ -6,7 +6,8 @@
 
 set -u
 
-abort() {
+abort()
+{
   printf "%s\n" "$@" >&2
   exit 1
 }
@@ -65,7 +66,8 @@ tty_red="$(tty_mkbold 31)"
 tty_bold="$(tty_mkbold 39)"
 tty_reset="$(tty_escape 0)"
 
-shell_join() {
+shell_join()
+{
   local arg
   printf "%s" "$1"
   shift
@@ -75,19 +77,23 @@ shell_join() {
   done
 }
 
-chomp() {
+chomp()
+{
   printf "%s" "${1/"$'\n'"/}"
 }
 
-ohai() {
+ohai()
+{
   printf "${tty_blue}==>${tty_bold} %s${tty_reset}\n" "$(shell_join "$@")"
 }
 
-warn() {
+warn()
+{
   printf "${tty_red}Warning${tty_reset}: %s\n" "$(chomp "$1")" >&2
 }
 
-usage() {
+usage()
+{
   cat <<EOS
 Homebrew Installer
 Usage: [NONINTERACTIVE=1] [CI=1] install.sh [options]
@@ -284,7 +290,8 @@ then
   export HOMEBREW_NO_SUDO=1
 fi
 
-have_sudo_access() {
+have_sudo_access()
+{
   if [[ -n "${HOMEBREW_NO_SUDO-}" || ! -x "/usr/bin/sudo" ]]
   then
     return 1
@@ -343,14 +350,16 @@ have_sudo_access() {
   return "${HAVE_SUDO_ACCESS}"
 }
 
-execute() {
+execute()
+{
   if ! "$@"
   then
     abort "$(printf "Failed during: %s" "$(shell_join "$@")")"
   fi
 }
 
-retry() {
+retry()
+{
   local tries="$1" n="$1" pause=2
   shift
   if ! "$@"
@@ -369,7 +378,8 @@ retry() {
   fi
 }
 
-execute_sudo() {
+execute_sudo()
+{
   if "$@" 2>/dev/null
   then
     return
@@ -390,7 +400,8 @@ execute_sudo() {
   fi
 }
 
-getc() {
+getc()
+{
   local save_state
   save_state="$(/bin/stty -g)"
   /bin/stty raw -echo
@@ -398,7 +409,8 @@ getc() {
   /bin/stty "${save_state}"
 }
 
-ring_bell() {
+ring_bell()
+{
   # Use the shell's audible bell.
   if [[ -t 1 ]]
   then
@@ -406,7 +418,8 @@ ring_bell() {
   fi
 }
 
-wait_for_user() {
+wait_for_user()
+{
   local c
   echo
   echo "Press ${tty_bold}RETURN${tty_reset}/${tty_bold}ENTER${tty_reset} to continue or any other key to abort:"
@@ -418,21 +431,25 @@ wait_for_user() {
   fi
 }
 
-major_minor() {
+major_minor()
+{
   echo "${1%%.*}.$(
     x="${1#*.}"
     echo "${x%%.*}"
   )"
 }
 
-version_ge() {
+version_ge()
+{
   [[ "${1%.*}" -gt "${2%.*}" ]] || [[ "${1%.*}" -eq "${2%.*}" && "${1#*.}" -ge "${2#*.}" ]]
 }
-version_lt() {
+version_lt()
+{
   [[ "${1%.*}" -lt "${2%.*}" ]] || [[ "${1%.*}" -eq "${2%.*}" && "${1#*.}" -lt "${2#*.}" ]]
 }
 
-check_run_command_as_root() {
+check_run_command_as_root()
+{
   [[ "${EUID:-${UID}}" == "0" ]] || return
 
   # Allow Azure Pipelines/GitHub Actions/Docker/Concourse/Kubernetes to do everything as root (as it's normal there)
@@ -443,7 +460,8 @@ check_run_command_as_root() {
   abort "Don't run this as root!"
 }
 
-should_install_command_line_tools() {
+should_install_command_line_tools()
+{
   if [[ -n "${HOMEBREW_ON_LINUX-}" ]]
   then
     return 1
@@ -452,36 +470,44 @@ should_install_command_line_tools() {
   ! [[ -e "/Library/Developer/CommandLineTools/usr/bin/git" ]] && have_sudo_access
 }
 
-get_permission() {
+get_permission()
+{
   "${STAT_PRINTF[@]}" "${PERMISSION_FORMAT}" "$1"
 }
 
-user_only_chmod() {
+user_only_chmod()
+{
   [[ -d "$1" ]] && [[ "$(get_permission "$1")" != 75[0145] ]]
 }
 
-exists_but_not_writable() {
+exists_but_not_writable()
+{
   [[ -e "$1" ]] && ! [[ -r "$1" && -w "$1" && -x "$1" ]]
 }
 
-get_owner() {
+get_owner()
+{
   "${STAT_PRINTF[@]}" "%u" "$1"
 }
 
-file_not_owned() {
+file_not_owned()
+{
   [[ "$(get_owner "$1")" != "$(id -u)" ]]
 }
 
-get_group() {
+get_group()
+{
   "${STAT_PRINTF[@]}" "%g" "$1"
 }
 
-file_not_grpowned() {
+file_not_grpowned()
+{
   [[ " $(id -G "${USER}") " != *" $(get_group "$1") "* ]]
 }
 
 # Please sync with 'test_ruby()' in 'Library/Homebrew/utils/ruby.sh' from the Homebrew/brew repository.
-test_ruby() {
+test_ruby()
+{
   if [[ ! -x "$1" ]]
   then
     return 1
@@ -492,7 +518,8 @@ test_ruby() {
               Gem::Version.new('${REQUIRED_RUBY_VERSION}')" 2>/dev/null
 }
 
-test_curl() {
+test_curl()
+{
   if [[ ! -x "$1" ]]
   then
     return 1
@@ -510,7 +537,8 @@ test_curl() {
   version_ge "$(major_minor "${curl_name_and_version##* }")" "$(major_minor "${REQUIRED_CURL_VERSION}")"
 }
 
-test_git() {
+test_git()
+{
   # Use the real developer-tools Git instead of Apple's installer stub.
   if [[ ! -x "$1" ]] || [[ -n "${HOMEBREW_ON_MACOS-}" && "$1" == "/usr/bin/git" ]]
   then
@@ -528,7 +556,8 @@ test_git() {
 }
 
 # Search for the given executable in PATH (avoids a dependency on the `which` command)
-which() {
+which()
+{
   # Alias to Bash built-in command `type -P`
   type -P "$@"
 }
@@ -536,7 +565,8 @@ which() {
 # Search PATH for the specified program that satisfies Homebrew requirements
 # function which is set above
 # shellcheck disable=SC2230
-find_tool() {
+find_tool()
+{
   if [[ $# -ne 1 ]]
   then
     return 1
@@ -556,11 +586,13 @@ find_tool() {
   done < <(which -a "$1")
 }
 
-no_usable_ruby() {
+no_usable_ruby()
+{
   [[ -z "$(find_tool ruby)" ]] || ! ruby -e "require 'erb'"
 }
 
-outdated_glibc() {
+outdated_glibc()
+{
   local glibc_version
   glibc_version="$(ldd --version | sed -n '1p' | grep -o '[0-9.]*$' | grep -o '^[0-9]\+\.[0-9]\+')"
   version_lt "${glibc_version}" "${REQUIRED_GLIBC_VERSION}"
@@ -617,7 +649,7 @@ EOABORT
 fi
 
 if [[ -n "${HOMEBREW_ON_LINUX-}" ]] &&
-   [[ "${UNAME_MACHINE}" != "x86_64" ]] && [[ "${UNAME_MACHINE}" != "aarch64" ]]
+  [[ "${UNAME_MACHINE}" != "x86_64" ]] && [[ "${UNAME_MACHINE}" != "aarch64" ]]
 then
   abort "Homebrew on Linux is only supported on Intel x86_64 and ARM64 processors!"
 fi
@@ -626,7 +658,7 @@ if [[ -n "${HOMEBREW_ON_MACOS-}" ]]
 then
   macos_version="$(major_minor "$(/usr/bin/sw_vers -productVersion)")"
   if version_ge "${macos_version}" "${MACOS_NEWEST_UNSUPPORTED}" ||
-     version_lt "${macos_version}" "${MACOS_OLDEST_SUPPORTED}"
+    version_lt "${macos_version}" "${MACOS_OLDEST_SUPPORTED}"
   then
     who="We"
     what=""
@@ -927,7 +959,7 @@ then
 fi
 
 if [[ -n "${xcode_path}" && "${xcode_path}" != / && -x "${xcode_path}/usr/bin/clang" ]] &&
-   ! output="$(/usr/bin/xcrun clang 2>&1)" && [[ "${output}" == *"license"* ]]
+  ! output="$(/usr/bin/xcrun clang 2>&1)" && [[ "${output}" == *"license"* ]]
 then
   abort "$(
     cat <<EOABORT
@@ -1210,9 +1242,9 @@ then
     # (group id: development); `development-tools` does not exist there.
     # shellcheck disable=SC1091
     if [[ -r /etc/os-release ]] && (. /etc/os-release &&
-       [[ "${ID:-}" != "amzn" ]] &&
-       [[ "${ID:-}" == *fedora* || "${ID:-}" == *rhel* ||
-          "${ID_LIKE:-}" == *fedora* || "${ID_LIKE:-}" == *rhel* ]])
+      [[ "${ID:-}" != "amzn" ]] &&
+      [[ "${ID:-}" == *fedora* || "${ID:-}" == *rhel* ||
+        "${ID_LIKE:-}" == *fedora* || "${ID_LIKE:-}" == *rhel* ]])
     then
       echo "    sudo dnf group install development-tools"
     else
