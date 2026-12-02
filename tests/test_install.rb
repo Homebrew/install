@@ -54,7 +54,7 @@ class InstallPermissionsTest < Minitest::Test
   def test_startup_does_not_probe_sudo
     _, stderr, status = run_shell(
       (INSTALL.split("unset HAVE_SUDO_ACCESS", 2).last.split("\nexecute()", 2).first.split("\n", 2).last +
-       INSTALL.split("outdated_glibc() {", 2).last.split("\n}\n", 2).last
+       INSTALL.partition(shell_function("outdated_glibc")).last
               .split("# Things can fail later", 2).first).gsub("/usr/bin/sudo", @sudo),
     )
 
@@ -481,7 +481,8 @@ class InstallPermissionsTest < Minitest::Test
   end
 
   def shell_function(name)
-    "#{name}() {#{INSTALL.split("#{name}() {", 2).last.split("\n}\n", 2).first}\n}\n"
+    INSTALL[/^#{Regexp.escape(name)}\(\)\s*\{\n.*?^\}\n/m] ||
+      raise("Could not find shell function #{name} in install.sh")
   end
 
   def run_shell(script)
