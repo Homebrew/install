@@ -6,7 +6,8 @@
 
 set -u
 
-abort() {
+abort()
+{
   printf "%s\n" "$@" >&2
   exit 1
 }
@@ -27,7 +28,8 @@ fi
 
 shopt -s extglob
 
-strip_s() {
+strip_s()
+{
   local s
   for s in "$@"
   do
@@ -36,7 +38,8 @@ strip_s() {
   done
 }
 
-dir_children() {
+dir_children()
+{
   local p
   for p in "$@"
   do
@@ -77,7 +80,8 @@ case "${un}" in
     else
       homebrew_prefix_default=/usr/local
     fi
-    realpath() {
+    realpath()
+    {
       cd "$(dirname "$1")" && echo "$(pwd -P)/$(basename "$1")"
     }
     ;;
@@ -101,7 +105,8 @@ tty_reset="$(tty_escape 0)"
 
 unset HAVE_SUDO_ACCESS # unset this from the environment
 
-have_sudo_access() {
+have_sudo_access()
+{
   if [[ ! -x "/usr/bin/sudo" ]]
   then
     return 1
@@ -127,7 +132,8 @@ have_sudo_access() {
   return "${HAVE_SUDO_ACCESS}"
 }
 
-shell_join() {
+shell_join()
+{
   local arg
   printf "%s" "$1"
   shift
@@ -140,7 +146,8 @@ shell_join() {
 
 resolved_pathname() { realpath "$1"; }
 
-pretty_print_pathnames() {
+pretty_print_pathnames()
+{
   local p
   for p in "$@"
   do
@@ -156,26 +163,31 @@ pretty_print_pathnames() {
   done
 }
 
-chomp() {
+chomp()
+{
   printf "%s" "${1/"$'\n'"/}"
 }
 
-ohai() {
+ohai()
+{
   printf "${tty_blue}==>${tty_bold} %s${tty_reset}\n" "$(shell_join "$@")"
 }
 
-warn() {
+warn()
+{
   printf "${tty_red}Warning${tty_reset}: %s\n" "$(chomp "$1")"
 }
 
-execute() {
+execute()
+{
   if ! "$@"
   then
     abort "$(printf "Failed during: %s" "$(shell_join "$@")")"
   fi
 }
 
-execute_sudo() {
+execute_sudo()
+{
   local -a args=("$@")
   if have_sudo_access
   then
@@ -191,7 +203,8 @@ execute_sudo() {
   fi
 }
 
-system() {
+system()
+{
   if ! "$@"
   then
     warn "Failed during: $(shell_join "$@")"
@@ -203,7 +216,8 @@ system() {
 
 homebrew_prefix_candidates=()
 
-usage() {
+usage()
+{
   cat <<EOS
 Homebrew Uninstaller
 Usage: [NONINTERACTIVE=1] $0 [options]
@@ -324,7 +338,7 @@ fi
 
 homebrew_paths_file=""
 if [[ -f "/etc/paths.d/homebrew" && ! -L "/etc/paths.d/homebrew" ]] &&
-   /usr/bin/grep -Fxq "${HOMEBREW_PREFIX}/bin" "/etc/paths.d/homebrew"
+  /usr/bin/grep -Fxq "${HOMEBREW_PREFIX}/bin" "/etc/paths.d/homebrew"
 then
   homebrew_paths_file="/etc/paths.d/homebrew"
 fi
@@ -386,14 +400,15 @@ ${HOME}/.cache/Homebrew
 ${HOMEBREW_CACHE:-}
 ${HOMEBREW_LOGS:-}
 EOS
-
   if [[ "${ostype}" == macos ]]
   then
-    dir_children "/Applications" "${HOME}/Applications" | while read -r p2; do
+    dir_children "/Applications" "${HOME}/Applications" | while read -r p2
+    do
       [[ $(resolved_pathname "${p2}") == "${HOMEBREW_CELLAR}"/* ]] && echo "${p2}"
     done
   fi
-} | while read -r l; do
+} | while read -r l
+do
   [[ "${l%/}" == "/usr/local" ]] && continue
   [[ -e "${l}" || -L "${l}" ]] && echo "${l}"
 done | sort -u >"${tmpdir}/homebrew_files"
@@ -425,7 +440,8 @@ then
 fi
 
 [[ -n "${opt_quiet}" ]] || ohai "Removing Homebrew installation..."
-remove_path() {
+remove_path()
+{
   local file="$1"
   local p
   local err
@@ -514,8 +530,8 @@ fi
 
 [[ -n "${opt_dry_run}" ]] && exit
 if [[ "${HOMEBREW_PREFIX}" != "/usr/local" &&
-      "${HOMEBREW_PREFIX}" != "${homebrew_prefix_default}" &&
-      -e "${HOMEBREW_PREFIX}" ]]
+  "${HOMEBREW_PREFIX}" != "${homebrew_prefix_default}" &&
+  -e "${HOMEBREW_PREFIX}" ]]
 then
   execute_sudo rmdir "${HOMEBREW_PREFIX}"
 fi
@@ -524,8 +540,8 @@ then
   execute_sudo rmdir "$(dirname "${HOMEBREW_PREFIX}")"
 fi
 if [[ "${HOMEBREW_REPOSITORY}" != "/usr/local" &&
-      "${HOMEBREW_PREFIX}" != "${HOMEBREW_REPOSITORY}" &&
-      -e "${HOMEBREW_REPOSITORY}" ]]
+  "${HOMEBREW_PREFIX}" != "${HOMEBREW_REPOSITORY}" &&
+  -e "${HOMEBREW_REPOSITORY}" ]]
 then
   execute_sudo rmdir "${HOMEBREW_REPOSITORY}"
 fi
